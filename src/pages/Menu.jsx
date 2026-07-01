@@ -9,24 +9,24 @@ export default function Menu({ setPage, setShow }) {
       <div style={styles.menuBox}>
         <h2 style={styles.title}>管理メニュー</h2>
 
-        <button style={styles.button} onClick={() => go("list")}>
-          カルテ一覧
-        </button>
-
-        <button style={styles.button} onClick={() => go("subsidy")}>
-          補助金
-        </button>
-
-        <button style={styles.button} onClick={() => go("payment")}>
-          支払い
-        </button>
-
-        <button style={styles.button} onClick={() => go("explanation")}>
-          アプリ説明
-        </button>
-
         <button style={styles.button} onClick={() => go("home")}>
-          初期画面
+          受付
+        </button>
+
+        <button style={styles.button} onClick={() => go("karute")}>
+          職員記録
+        </button>
+
+        <button style={styles.button} onClick={() => go("result")}>
+          家族サマリー
+        </button>
+
+        <button style={styles.button} onClick={() => go("chat")}>
+          本人チャット
+        </button>
+
+        <button style={styles.button} onClick={() => go("list")}>
+          記録一覧
         </button>
 
         <button style={styles.closeButton} onClick={() => setShow(false)}>

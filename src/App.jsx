@@ -3,27 +3,19 @@ import { useState, useRef } from "react";
 import Home from "./pages/Home";
 import Karute from "./pages/Karute";
 import Result from "./pages/Result";
-import ModeSelect from "./pages/ModeSelect";
 import Chat from "./pages/Chat";
 import Menu from "./pages/Menu";
 import List from "./pages/List";
 
-import Payment from "./pages/Payment";
-import Explanation from "./pages/Explanation";
-import Subsidy from "./pages/Subsidy";
-
-
 export default function App() {
   const [page, setPage] = useState("home");
 
-  const [mode, setMode] = useState("");
-  const [type, setType] = useState("");
-
-  const [karute, setKarute] = useState({});
-  const [name, setName] = useState("");
+  const [role, setRole] = useState("");
+  const [userName, setUserName] = useState("");
+  const [careLog, setCareLog] = useState({});
+  const [messages, setMessages] = useState([]);
 
   const [showMenu, setShowMenu] = useState(false);
-
   const pressTimer = useRef(null);
 
   const handlePressStart = () => {
@@ -71,49 +63,49 @@ export default function App() {
         </>
       )}
 
-      {/* 基本画面 */}
       {page === "home" && (
         <Home
           setPage={setPage}
-          setName={setName}
-          setKarute={setKarute}
+          setRole={setRole}
+          setUserName={setUserName}
         />
       )}
 
       {page === "karute" && (
         <Karute
           setPage={setPage}
-          setKarute={setKarute}
-          name={name}
+          userName={userName}
+          setCareLog={setCareLog}
         />
-      )}
-
-      {page === "result" && (
-        <Result karute={karute} setPage={setPage} />
-      )}
-
-      {page === "mode" && (
-        <ModeSelect setPage={setPage} setMode={setMode} setType={setType} />
       )}
 
       {page === "chat" && (
         <Chat
           setPage={setPage}
-          karute={karute}
-          mode={mode}
-          type={type}
+          userName={userName}
+          careLog={careLog}
+          messages={messages}
+          setMessages={setMessages}
+        />
+      )}
+
+      {page === "result" && (
+        <Result
+          setPage={setPage}
+          userName={userName}
+          careLog={careLog}
+          messages={messages}
         />
       )}
 
       {page === "list" && <List setPage={setPage} />}
 
-      {/* 🔥 ここが今回の修正ポイント */}
-      {page === "payment" && <Payment setPage={setPage} />}
-      {page === "explanation" && <Explanation setPage={setPage} />}
-      {page === "subsidy" && <Subsidy setPage={setPage} />}
-     
-      {/* メニュー */}
-      {showMenu && <Menu setPage={setPage} setShow={setShowMenu} />}
+      {showMenu && (
+        <Menu
+          setPage={setPage}
+          setShow={setShowMenu}
+        />
+      )}
     </div>
   );
 }

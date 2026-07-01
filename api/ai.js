@@ -6,18 +6,16 @@ export default async function handler(req, res) {
 
     const body = req.body;
 
-    console.log("受信データ", body); // ←追加
-
-    const callAI = async (input) => {
-      const r = await fetch("https://api.openai.com/v1/responses", {
+    const callAI = async (messages) => {
+      const r = await fetch("https://api.openai.com/v1/chat/completions", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
         },
         body: JSON.stringify({
-          model: "gpt-4.1-mini",
-          input,
+          model: "gpt-4o-mini",
+          messages,
         }),
       });
 
@@ -25,64 +23,85 @@ export default async function handler(req, res) {
     };
 
     const textLog = (body.messages || [])
-      .map((m) => `${m.role === "user" ? "ユーザー" : "AI"}：${m.text}`)
+      .map((m) => `${m.role === "user" ? "本人" : "AI"}：${m.content}`)
       .join("\n");
 
-    // ===== チャット =====
+    const careText = `
+食事：${body.karute?.meal || ""}
+服薬：${body.karute?.medicine || ""}
+排泄：${body.karute?.toilet || ""}
+気分：${body.karute?.mood || ""}
+メモ：${body.karute?.memo || ""}
+`;
+
+    // ===== 本人チャット =====
     if (body.type === "chat") {
-      let prompt = "";
+      const messages = [
+        {
+          role: "system",
+          content: `
+あなたは高齢者向けの会話AIです。
 
-      if (body.mode === "consult") {
-        prompt = `
-あなたは店舗のカウンセリングAIです。
-日本語でやさしく回答してください。
+役割：
+・安心感を与える
+・否定しない
+・寂しさを和らげる
+・雑談相手になる
 
-【カルテ】
-${JSON.stringify(body.karute)}
+禁止：
+・説教
+・強い指示
+・不安を煽る表現
+・医療判断
 
-【会話】
-${textLog}
-`;
-      }
+以下の生活記録も考慮してください。
 
-      if (body.mode === "guide") {
-        prompt = `
-あなたは店舗案内AIです。
-日本語で簡潔に回答してください。
+【生活記録】
+${careText}
+`,
+        },
 
-【会話】
-${textLog}
-`;
-      }
+        ...(body.messages || []),
+      ];
 
-      if (!prompt) {
-        return res.json({ reply: "設定エラー（mode未設定）" });
-      }
-
-      const data = await callAI(prompt);
+      const data = await callAI(messages);
 
       const text =
-        data.output_text ||
-        data.output?.[0]?.content?.[0]?.text ||
-        "AIエラー";
+        data.choices?.[0]?.message?.content || "返答エラー";
 
       return res.json({ reply: text });
     }
 
-    // ===== 要約 =====
+    // ===== 家族向け要約 =====
     if (body.type === "summary") {
-      let prompt = `
-以下をまとめてください
+      const messages = [
+        {
+          role: "system",
+          content: `
+あなたは介護サポートAIです。
 
+以下の会話や記録から、
+家族向けに「今日の様子」をやさしくまとめてください。
+
+重要：
+・診断しない
+・断定しない
+・安心感を壊さない
+・小さな変化を伝える
+
+【生活記録】
+${careText}
+
+【会話】
 ${textLog}
-`;
+`,
+        },
+      ];
 
-      const data = await callAI(prompt);
+      const data = await callAI(messages);
 
       const text =
-        data.output_text ||
-        data.output?.[0]?.content?.[0]?.text ||
-        "要約エラー";
+        data.choices?.[0]?.message?.content || "要約エラー";
 
       return res.json({ summary: text });
     }
